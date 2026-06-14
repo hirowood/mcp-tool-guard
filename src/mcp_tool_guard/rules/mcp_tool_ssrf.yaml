@@ -1,0 +1,27 @@
+rules:
+  - id: mcp-tool-ssrf
+    languages: [python]
+    severity: WARNING
+    message: >-
+      MCP tool が外部 HTTP request を行っています。URL が tool 引数由来だと SSRF
+      (内部サービス/クラウドメタデータ endpoint へのアクセス) になり得ます。
+      URL を allowlist 化し内部レンジを拒否してください。
+    metadata:
+      category: security
+      cwe: "CWE-918: Server-Side Request Forgery (SSRF)"
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              @$MCP.tool
+              def $F(...):
+                  ...
+          - pattern-inside: |
+              @$MCP.tool(...)
+              def $F(...):
+                  ...
+      - pattern-either:
+          - pattern: requests.$M(...)
+          - pattern: httpx.$M(...)
+          - pattern: urllib.request.urlopen(...)
+          - pattern: urllib.request.Request(...)

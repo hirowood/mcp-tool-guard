@@ -1,0 +1,17 @@
+{
+  "id": "mcp-tool-guard",
+  "version": "0.1.0",
+  "description": "opengrep/Semgrep-compatible rules detecting dangerous patterns in MCP server implementations (tool poisoning, command/code injection, SSRF, path traversal, secret exposure, description injection, arg->sink taint)",
+  "license": "MIT",
+  "opengrep_min_version": "1.22.0",
+  "homepage": "https://github.com/hirowood/mcp-tool-guard",
+  "rules": [
+    {"id": "mcp-tool-command-injection", "file": "mcp_tool_command_injection.yaml", "severity": "ERROR", "cwe": "CWE-78", "mode": "pattern"},
+    {"id": "mcp-tool-unsafe-deserialization", "file": "mcp_tool_unsafe_deserialization.yaml", "severity": "ERROR", "cwe": "CWE-502", "mode": "pattern"},
+    {"id": "mcp-tool-arg-taint-to-sink", "file": "mcp_tool_arg_taint.yaml", "severity": "ERROR", "cwe": "CWE-77/78/22/918", "mode": "taint"},
+    {"id": "mcp-tool-ssrf", "file": "mcp_tool_ssrf.yaml", "severity": "WARNING", "cwe": "CWE-918", "mode": "pattern"},
+    {"id": "mcp-tool-file-access", "file": "mcp_tool_file_access.yaml", "severity": "WARNING", "cwe": "CWE-22", "mode": "pattern"},
+    {"id": "mcp-tool-secret-exposure", "file": "mcp_tool_secret_exposure.yaml", "severity": "WARNING", "cwe": "CWE-200", "mode": "pattern"},
+    {"id": "mcp-tool-description-injection", "file": "mcp_tool_description_injection.yaml", "severity": "WARNING", "cwe": "CWE-77", "mode": "pattern-regex"}
+  ]
+}

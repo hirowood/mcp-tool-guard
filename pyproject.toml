@@ -1,0 +1,38 @@
+[project]
+name = "mcp-tool-guard"
+version = "0.1.0"
+description = "opengrep/Semgrep-compatible rules for detecting dangerous patterns in MCP server implementations"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["mcp", "opengrep", "semgrep", "security", "sast", "tool-poisoning", "llm"]
+dependencies = []  # ルール本体は YAML。Python 層は stdlib のみ (accessor)。
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.3", "ruff==0.15.16", "mypy==2.1.0"]
+
+[project.urls]
+Homepage = "https://github.com/hirowood/mcp-tool-guard"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"mcp_tool_guard" = ["rules/*.yaml", "ruleset.json"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # docstring の使用例コマンドが長くなる
+
+[tool.mypy]
+python_version = "3.10"
+packages = ["mcp_tool_guard"]
+mypy_path = "src"

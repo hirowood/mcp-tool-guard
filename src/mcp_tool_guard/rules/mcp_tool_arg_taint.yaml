@@ -1,0 +1,39 @@
+rules:
+  - id: mcp-tool-arg-taint-to-sink
+    languages: [python]
+    severity: ERROR
+    mode: taint
+    message: >-
+      MCP tool の引数 (untrusted) が危険な sink (command/eval/open/network) に
+      データフローで到達しています。定数 sink と違い、tool 引数で実際に injection /
+      SSRF / path traversal を駆動できる高確度の脆弱性です。引数を sink に渡す前に
+      検証・allowlist 化してください。
+    metadata:
+      category: security
+      cwe: "CWE-77/78/22/918"
+      confidence: HIGH
+    options:
+      symbolic_propagation: true
+    pattern-sources:
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  @$MCP.tool
+                  def $F(..., $ARG, ...):
+                      ...
+              - pattern: |
+                  @$MCP.tool(...)
+                  def $F(..., $ARG, ...):
+                      ...
+          - focus-metavariable: $ARG
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: subprocess.run(...)
+      - pattern: subprocess.call(...)
+      - pattern: subprocess.Popen(...)
+      - pattern: eval(...)
+      - pattern: exec(...)
+      - pattern: open(...)
+      - pattern: requests.$M(...)
+      - pattern: httpx.$M(...)
+      - pattern: urllib.request.urlopen(...)

@@ -1,0 +1,23 @@
+rules:
+  - id: mcp-tool-file-access
+    languages: [python]
+    severity: WARNING
+    message: >-
+      MCP tool が open() でファイルにアクセスしています。パスが tool 引数由来だと
+      path traversal / 任意ファイル読み書きになり得ます。パスを許可ディレクトリ配下に
+      正規化・閉じ込めてください。
+    metadata:
+      category: security
+      cwe: "CWE-22: Path Traversal"
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              @$MCP.tool
+              def $F(...):
+                  ...
+          - pattern-inside: |
+              @$MCP.tool(...)
+              def $F(...):
+                  ...
+      - pattern: open(...)

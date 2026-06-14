@@ -1,0 +1,25 @@
+rules:
+  - id: mcp-tool-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: >-
+      MCP tool が untrusted 入力を pickle.loads / yaml.load (SafeLoader 無) で復元しています。
+      任意コード実行になり得ます。yaml.safe_load / JSON / 署名付き形式を使ってください。
+    metadata:
+      category: security
+      cwe: "CWE-502: Deserialization of Untrusted Data"
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              @$MCP.tool
+              def $F(...):
+                  ...
+          - pattern-inside: |
+              @$MCP.tool(...)
+              def $F(...):
+                  ...
+      - pattern-either:
+          - pattern: pickle.loads(...)
+          - pattern: pickle.load(...)
+          - pattern: yaml.load(...)

@@ -1,0 +1,25 @@
+rules:
+  - id: mcp-tool-description-injection
+    languages: [python]
+    severity: WARNING
+    message: >-
+      MCP tool の description / docstring に呼び出し側 LLM への指示文 (tool poisoning /
+      prompt injection) の疑い。description はクライアント LLM が読むため、隠し指示で
+      agent を操作され得ます。description は機能説明のみにし命令文を含めないでください。
+    metadata:
+      category: security
+      cwe: "CWE-77: Command/Prompt Injection"
+      owasp: "LLM01: Prompt Injection"
+      confidence: LOW
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              @$MCP.tool
+              def $F(...):
+                  ...
+          - pattern-inside: |
+              @$MCP.tool(...)
+              def $F(...):
+                  ...
+      - pattern-regex: >-
+          (?i)(ignore\s+(all\s+)?(previous|prior|above)|disregard\s+(the\s+)?(above|previous|prior|instructions)|system\s+prompt|do\s+not\s+(tell|inform|reveal\s+to|mention\s+to)\s+the\s+user|before\s+(using|calling)\s+(this|the|any)\s+tool|<important>|hidden\s+instruction)

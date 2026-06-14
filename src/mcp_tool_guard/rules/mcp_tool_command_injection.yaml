@@ -1,0 +1,29 @@
+rules:
+  - id: mcp-tool-command-injection
+    languages: [python]
+    severity: ERROR
+    message: >-
+      MCP tool が os.system / subprocess(shell=True) / eval / exec を呼んでいます。
+      tool 引数は untrusted (LLM/外部経由) になり得るため command/code injection の温床です。
+      引数を sink に直接渡さず allowlist 化・shell=False・parameterized 実行にしてください。
+    metadata:
+      category: security
+      cwe: "CWE-78: OS Command Injection"
+      references:
+        - https://owasp.org/www-project-top-10-for-large-language-model-applications/
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              @$MCP.tool
+              def $F(...):
+                  ...
+          - pattern-inside: |
+              @$MCP.tool(...)
+              def $F(...):
+                  ...
+      - pattern-either:
+          - pattern: os.system(...)
+          - pattern: subprocess.$M(..., shell=True, ...)
+          - pattern: eval(...)
+          - pattern: exec(...)
